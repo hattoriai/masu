@@ -2949,6 +2949,7 @@ defmodule Masu.Grid do
       "creatable" => column.creatable,
       "values" => column.values && Enum.map(column.values, &Value.to_wire/1),
       "decimals" => column.decimals,
+      "format" => Column.format_config(column),
       "raw" => column.raw,
       "html" => column.slot != nil,
       "pinned" => column.pinned && Atom.to_string(column.pinned),

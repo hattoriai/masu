@@ -53,6 +53,9 @@ defmodule Masu.Components do
     * `values` - the values of an `:enum` column, which its editor offers;
     * `decimals` - the digits after the point of a `:decimal` or `:number`
       column, whatever the value has;
+    * `format` - a number column's values as money or a percentage:
+      `[style: :currency, currency: "JPY"]` or `[style: :percent]`; see
+      `Masu.Column`;
     * `filters` - the `Masu.Filter` operators the column offers, of its
       type: those the app runs, in a controlled grid (`on_query`).
     * `editor` - an editor of your own for its cells: a function component
@@ -404,6 +407,7 @@ defmodule Masu.Components do
     attr :editable, :any
     attr :values, :list
     attr :decimals, :integer
+    attr :format, :any
     attr :raw, :boolean
     attr :hidden, :boolean
     attr :pinned, :atom

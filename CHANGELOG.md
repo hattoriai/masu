@@ -7,6 +7,18 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `format` on a number column shows its values as money or as a
+  percentage, with the browser's `Intl.NumberFormat` in the grid's
+  locale: `format={[style: :currency, currency: "JPY"]}` shows `1200000`
+  as `¥1,200,000`, and `format={[style: :percent]}` shows `0.125` as
+  `12.5%`. `currency_display` picks the symbol, the code or the name.
+  Money has the digits of its currency unless the column has `decimals`.
+  Sorting, filtering, editing, copies, snapshots and exports keep the
+  values as they are. Before, such a column showed plain numbers
+  ([#91](https://github.com/hattoriai/masu/issues/91)).
+
 ### Fixed
 
 - A grid with row actions and new rows: the "+ New row" row kept the id

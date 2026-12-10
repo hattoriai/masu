@@ -72,6 +72,32 @@ defmodule Masu.Column do
   given); `decimals` shows a `:decimal` or `:number` column with that
   many digits after the point, whatever the value has.
 
+  ## Money and percentages
+
+  `format` shows the values of a number column (`:integer`, `:number` or
+  `:decimal`) as money or as a percentage, with the browser's
+  `Intl.NumberFormat` in the grid's locale:
+
+      <:col field={:price} type={:decimal} format={[style: :currency, currency: "JPY"]} />
+      <:col field={:share} type={:number} format={[style: :percent]} />
+
+    * `style` - `:decimal` (the default, a number as without `format`),
+      `:currency` or `:percent`;
+    * `currency` - the ISO 4217 code of a `:currency` column (`"JPY"`,
+      `"EUR"`), which it needs;
+    * `currency_display` - `:symbol` (the default, `¥`, `€`),
+      `:narrow_symbol` (`$` and not `US$`), `:code` (`JPY`) or `:name`
+      (`Japanese yen`).
+
+  `decimals` still gives the digits after the point. Without it, money
+  has the digits of its currency (none for JPY, two for EUR), and a
+  percentage those of its value: `0.125` shows `12.5%`.
+
+  Only what a cell shows changes: the column sorts, filters, edits,
+  copies and exports its values as they are (`0.125`, `1200000`). A
+  column of another type does not use `format` (a `type={:auto}` column
+  whose values are not numbers).
+
   `editor` gives the column an editor of your own, in place of the one of
   its type; see `t:editor/0` and the [Editors of your own](editors.md)
   guide.
@@ -134,6 +160,7 @@ defmodule Masu.Column do
           editable_if: (term() -> boolean()) | nil,
           creatable: boolean(),
           decimals: non_neg_integer() | nil,
+          format: format() | nil,
           raw: boolean(),
           values: [term()] | nil,
           hidden: boolean(),
@@ -159,6 +186,21 @@ defmodule Masu.Column do
   @type editor ::
           {:form, (map() -> Phoenix.LiveView.Rendered.t())}
           | {:js, String.t(), map()}
+
+  @typedoc """
+  How a number column shows its values (`format` on a `:col`): as money
+  or as a percentage. See "Money and percentages" above.
+  """
+  @type format :: %{
+          required(:style) => :decimal | :currency | :percent,
+          optional(:currency) => String.t(),
+          optional(:currency_display) => :symbol | :narrow_symbol | :code | :name
+        }
+
+  @styles [:decimal, :currency, :percent]
+  @currency_displays [:symbol, :narrow_symbol, :code, :name]
+  # Intl.NumberFormat's names of them.
+  @js_displays %{symbol: "symbol", narrow_symbol: "narrowSymbol", code: "code", name: "name"}
 
   @aggregates [:sum, :avg, :min, :max, :count, :count_distinct]
 
@@ -188,6 +230,7 @@ defmodule Masu.Column do
     editable_if: nil,
     creatable: false,
     decimals: nil,
+    format: nil,
     raw: false,
     values: nil,
     hidden: false,
@@ -254,6 +297,7 @@ defmodule Masu.Column do
         if(is_function(Map.get(attrs, :editable), 1), do: nil, else: Map.get(attrs, :editable)),
       editable_if: if(is_function(Map.get(attrs, :editable), 1), do: Map.get(attrs, :editable)),
       decimals: decimals!(Map.get(attrs, :decimals)),
+      format: format!(Map.get(attrs, :format)),
       raw: Map.get(attrs, :raw) == true,
       values: values!(Map.get(attrs, :values)),
       hidden: Map.get(attrs, :hidden) == true,
@@ -338,6 +382,65 @@ defmodule Masu.Column do
 
   defp decimals!(other),
     do: raise(ArgumentError, "a Masu column's decimals is 0 to 20, got: #{inspect(other)}")
+
+  defp format!(nil), do: nil
+  defp format!(format) when is_list(format), do: format |> Map.new() |> format!()
+
+  defp format!(format) when is_map(format) do
+    case Map.keys(format) -- [:style, :currency, :currency_display] do
+      [] -> format |> Map.put_new(:style, :decimal) |> style!()
+      unknown -> raise_format("unknown options #{inspect(unknown)}")
+    end
+  end
+
+  defp format!(other), do: raise_format("it is a keyword list or a map, got: #{inspect(other)}")
+
+  defp style!(%{style: :currency} = format) do
+    currency = Map.get(format, :currency)
+    display = Map.get(format, :currency_display) || :symbol
+
+    unless is_binary(currency) and currency =~ ~r/^[A-Za-z]{3}$/,
+      do:
+        raise_format(
+          "a :currency style needs a currency, an ISO 4217 code such as \"JPY\", got: #{inspect(currency)}"
+        )
+
+    unless display in @currency_displays,
+      do:
+        raise_format(
+          "its currency_display is one of #{inspect(@currency_displays)}, got: #{inspect(display)}"
+        )
+
+    %{style: :currency, currency: String.upcase(currency), currency_display: display}
+  end
+
+  defp style!(%{style: style} = format) when style in @styles do
+    if Map.get(format, :currency) || Map.get(format, :currency_display),
+      do: raise_format("currency and currency_display are of a :currency style")
+
+    %{style: style}
+  end
+
+  defp style!(%{style: style}),
+    do: raise_format("its style is one of #{inspect(@styles)}, got: #{inspect(style)}")
+
+  defp raise_format(message),
+    do: raise(ArgumentError, "a Masu column's format: " <> message)
+
+  @doc false
+  # The column's format for the browser: nil for a column that is not of
+  # numbers, or shows them plain.
+  @spec format_config(t()) :: map() | nil
+  def format_config(%__MODULE__{type: type, format: %{style: style} = format})
+      when type in [:integer, :number, :decimal] and style != :decimal do
+    %{
+      "style" => Atom.to_string(style),
+      "currency" => format[:currency],
+      "currencyDisplay" => Map.get(@js_displays, format[:currency_display])
+    }
+  end
+
+  def format_config(%__MODULE__{}), do: nil
 
   defp values!(nil), do: nil
   defp values!(values) when is_list(values), do: values
