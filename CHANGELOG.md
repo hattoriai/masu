@@ -7,6 +7,10 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-10
+
+Numbers in a unit, and a percentage as people type it.
+
 ### Added
 
 - `format={[style: :unit, unit: "percent"]}` on a number column: a value in
