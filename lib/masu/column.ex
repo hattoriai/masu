@@ -72,26 +72,36 @@ defmodule Masu.Column do
   given); `decimals` shows a `:decimal` or `:number` column with that
   many digits after the point, whatever the value has.
 
-  ## Money and percentages
+  ## Money, percentages and units
 
   `format` shows the values of a number column (`:integer`, `:number` or
-  `:decimal`) as money or as a percentage, with the browser's
+  `:decimal`) as money, as a percentage or in a unit, with the browser's
   `Intl.NumberFormat` in the grid's locale:
 
       <:col field={:price} type={:decimal} format={[style: :currency, currency: "JPY"]} />
       <:col field={:share} type={:number} format={[style: :percent]} />
+      <:col field={:progress} type={:integer} format={[style: :unit, unit: "percent"]} />
+      <:col field={:weight} type={:number} format={[style: :unit, unit: "kilogram"]} />
 
     * `style` - `:decimal` (the default, a number as without `format`),
-      `:currency` or `:percent`;
+      `:currency`, `:percent` (of a fraction: `0.125` is 12.5%) or `:unit`;
     * `currency` - the ISO 4217 code of a `:currency` column (`"JPY"`,
       `"EUR"`), which it needs;
     * `currency_display` - `:symbol` (the default, `¥`, `€`),
       `:narrow_symbol` (`$` and not `US$`), `:code` (`JPY`) or `:name`
-      (`Japanese yen`).
+      (`Japanese yen`);
+    * `unit` - the unit of a `:unit` column, which it needs: one of
+      `Intl.NumberFormat`'s (`"percent"`, `"kilogram"`, `"celsius"`,
+      `"kilometer-per-hour"`), as a string or an atom (`:kilometer_per_hour`).
+      `"percent"` is a percentage of the value as it is: `50` shows `50%`,
+      for values that are the percentage and not a fraction;
+    * `unit_display` - `:short` (the default, `12 kg`), `:narrow` (`12kg`)
+      or `:long` (`12 kilograms`).
 
   `decimals` still gives the digits after the point. Without it, money
-  has the digits of its currency (none for JPY, two for EUR), and a
-  percentage those of its value: `0.125` shows `12.5%`.
+  has the digits of its currency (none for JPY, two for EUR), a
+  percentage those of its value (`0.125` shows `12.5%`), and a unit those
+  of its value. A unit the browser does not know shows the number plain.
 
   Only what a cell shows changes: the column sorts, filters, edits,
   copies and exports its values as they are (`0.125`, `1200000`). A
@@ -188,17 +198,20 @@ defmodule Masu.Column do
           | {:js, String.t(), map()}
 
   @typedoc """
-  How a number column shows its values (`format` on a `:col`): as money
-  or as a percentage. See "Money and percentages" above.
+  How a number column shows its values (`format` on a `:col`): as money,
+  as a percentage or in a unit. See "Money, percentages and units" above.
   """
   @type format :: %{
-          required(:style) => :decimal | :currency | :percent,
+          required(:style) => :decimal | :currency | :percent | :unit,
           optional(:currency) => String.t(),
-          optional(:currency_display) => :symbol | :narrow_symbol | :code | :name
+          optional(:currency_display) => :symbol | :narrow_symbol | :code | :name,
+          optional(:unit) => String.t(),
+          optional(:unit_display) => :short | :narrow | :long
         }
 
-  @styles [:decimal, :currency, :percent]
+  @styles [:decimal, :currency, :percent, :unit]
   @currency_displays [:symbol, :narrow_symbol, :code, :name]
+  @unit_displays [:short, :narrow, :long]
   # Intl.NumberFormat's names of them.
   @js_displays %{symbol: "symbol", narrow_symbol: "narrowSymbol", code: "code", name: "name"}
 
@@ -387,7 +400,7 @@ defmodule Masu.Column do
   defp format!(format) when is_list(format), do: format |> Map.new() |> format!()
 
   defp format!(format) when is_map(format) do
-    case Map.keys(format) -- [:style, :currency, :currency_display] do
+    case Map.keys(format) -- [:style, :currency, :currency_display, :unit, :unit_display] do
       [] -> format |> Map.put_new(:style, :decimal) |> style!()
       unknown -> raise_format("unknown options #{inspect(unknown)}")
     end
@@ -414,15 +427,53 @@ defmodule Masu.Column do
     %{style: :currency, currency: String.upcase(currency), currency_display: display}
   end
 
-  defp style!(%{style: style} = format) when style in @styles do
+  defp style!(%{style: style} = format) when style in @styles and style != :unit do
     if Map.get(format, :currency) || Map.get(format, :currency_display),
       do: raise_format("currency and currency_display are of a :currency style")
+
+    if Map.get(format, :unit) || Map.get(format, :unit_display),
+      do: raise_format("unit and unit_display are of a :unit style")
 
     %{style: style}
   end
 
+  defp style!(%{style: :unit} = format) do
+    unit = unit!(Map.get(format, :unit))
+    display = Map.get(format, :unit_display) || :short
+
+    if Map.get(format, :currency) || Map.get(format, :currency_display),
+      do: raise_format("currency and currency_display are of a :currency style")
+
+    unless display in @unit_displays,
+      do:
+        raise_format(
+          "its unit_display is one of #{inspect(@unit_displays)}, got: #{inspect(display)}"
+        )
+
+    %{style: :unit, unit: unit, unit_display: display}
+  end
+
   defp style!(%{style: style}),
     do: raise_format("its style is one of #{inspect(@styles)}, got: #{inspect(style)}")
+
+  # Intl's units are words, and two of them with "-per-".
+  defp unit!(unit) when is_atom(unit) and unit not in [nil, true, false],
+    do: unit |> Atom.to_string() |> String.replace("_", "-") |> unit!()
+
+  defp unit!(unit) when is_binary(unit) do
+    if unit =~ ~r/^[a-z]+(-[a-z]+)*$/,
+      do: unit,
+      else:
+        raise_format(
+          "its unit is one of Intl.NumberFormat's, such as \"kilogram\", got: #{inspect(unit)}"
+        )
+  end
+
+  defp unit!(unit),
+    do:
+      raise_format(
+        ~s(a :unit style needs a unit, one of Intl.NumberFormat's such as "percent" or "kilogram", got: #{inspect(unit)})
+      )
 
   defp raise_format(message),
     do: raise(ArgumentError, "a Masu column's format: " <> message)
@@ -438,6 +489,15 @@ defmodule Masu.Column do
       "currency" => format[:currency],
       "currencyDisplay" => Map.get(@js_displays, format[:currency_display])
     }
+    |> then(fn config ->
+      if style == :unit,
+        do:
+          Map.merge(config, %{
+            "unit" => format.unit,
+            "unitDisplay" => Atom.to_string(format.unit_display)
+          }),
+        else: config
+    end)
   end
 
   def format_config(%__MODULE__{}), do: nil

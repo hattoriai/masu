@@ -58,6 +58,26 @@ defmodule Masu.ColumnTest do
 
     assert Column.format_config(Column.new(field: :n, type: :number)) == nil
 
+    progress = Column.new(field: :p, type: :integer, format: [style: :unit, unit: "percent"])
+    assert progress.format == %{style: :unit, unit: "percent", unit_display: :short}
+
+    assert Column.format_config(progress) == %{
+             "style" => "unit",
+             "currency" => nil,
+             "currencyDisplay" => nil,
+             "unit" => "percent",
+             "unitDisplay" => "short"
+           }
+
+    speed =
+      Column.new(
+        field: :s,
+        type: :number,
+        format: [style: :unit, unit: :kilometer_per_hour, unit_display: :long]
+      )
+
+    assert speed.format == %{style: :unit, unit: "kilometer-per-hour", unit_display: :long}
+
     auto = Column.new(field: :n, type: :auto, format: [style: :percent])
     assert Column.format_config(Column.typed(auto, :text)) == nil
     assert Column.format_config(Column.typed(auto, :number))["style"] == "percent"
@@ -71,6 +91,11 @@ defmodule Masu.ColumnTest do
           [style: :percent, currency: "EUR"],
           [style: :currency, currency: "EUR", currency_display: :long],
           [style: :percent, digits: 2],
+          [style: :unit],
+          [style: :unit, unit: "Kilo Gram"],
+          [style: :unit, unit: "kilogram", unit_display: :tiny],
+          [style: :unit, unit: "kilogram", currency: "EUR"],
+          [style: :percent, unit: "percent"],
           "percent"
         ] do
       assert_raise ArgumentError, ~r/a Masu column's format/, fn ->

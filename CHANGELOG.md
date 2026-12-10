@@ -7,6 +7,15 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `format={[style: :unit, unit: "percent"]}` on a number column: a value in
+  one of `Intl.NumberFormat`'s units, as it is. A percentage people type
+  (`50`) shows `50%`, where `style: :percent` shows a fraction (`0.5`) as
+  `50%`; a weight `12.5 kg`, a speed `90 km/h`. `unit_display` is `:short`,
+  `:narrow` or `:long`. A unit the browser does not know shows the number
+  plain.
+
 ## [0.10.0] - 2026-12-10
 
 A grid as a list, a layout the app keeps, and money and percentages.

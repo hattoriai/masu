@@ -59,10 +59,13 @@ export interface ColumnConfig {
 
 /** How a number column shows its values (Masu.Column's `format`), with Intl.NumberFormat. */
 export interface NumberStyle {
-  style: "currency" | "percent";
+  style: "currency" | "percent" | "unit";
   /** The ISO 4217 code of money. */
   currency?: string | null;
   currencyDisplay?: "symbol" | "narrowSymbol" | "code" | "name" | null;
+  /** The unit of a "unit" style, one of Intl.NumberFormat's ("percent", "kilogram"). */
+  unit?: string | null;
+  unitDisplay?: "short" | "narrow" | "long" | null;
 }
 
 /** An item of a menu of the app's own (Masu.Action). */

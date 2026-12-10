@@ -78,6 +78,21 @@ test("a percentage keeps the digits of its value unless the column has decimals"
   assert.equal(formatter("decimal", "fr-FR", 1, false, { style: "percent" })("0.1234"), "12,3 %");
 });
 
+test("a unit keeps the digits of its value, and a percent unit is the value as it is", () => {
+  const progress = formatter("integer", "en-US", null, false, { style: "unit", unit: "percent" });
+  assert.equal(progress(50), "50%");
+  assert.equal(progress(null), "");
+  const weight = formatter("number", "en-US", null, false, { style: "unit", unit: "kilogram" });
+  assert.equal(weight(12.25), "12.25 kg");
+  const exact = formatter("decimal", "en-US", null, false, { style: "unit", unit: "kilogram", unitDisplay: "long" });
+  assert.equal(exact("12.50"), "12.50 kilograms");
+  assert.equal(exact("3"), "3 kilograms");
+  assert.equal(formatter("number", "en-US", 1, false, { style: "unit", unit: "percent" })(12.34), "12.3%");
+  assert.equal(formatter("number", "en-US", null, false, { style: "unit", unit: "kilometer-per-hour" })(90), "90 km/h");
+  // A unit the browser does not know: the number, plain.
+  assert.equal(formatter("number", "en-US", null, false, { style: "unit", unit: "smoots" })(1234.5), "1,234.5");
+});
+
 test("a raw column, or one that is not of numbers, does not use a format", () => {
   const style = { style: "currency", currency: "JPY" } as const;
   assert.equal(formatter("decimal", "en-US", null, true, style)("1200000"), "1200000");

@@ -18,7 +18,7 @@ What is new, for a grid that asks for it:
 - `on_layout`: the person's column changes, for an app that keeps the
   layout itself; see [A layout the app keeps](views.md#a-layout-the-app-keeps).
 - `format` on a number column: money and percentages; see
-  [Columns](columns.md#money-and-percentages).
+  [Columns](columns.md#money-percentages-and-units).
 
 A shared grid may run on Issho 0.7 (`{:issho, "~> 0.7"}`).
 
