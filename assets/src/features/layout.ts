@@ -95,6 +95,7 @@ export class ColumnLayout {
 
   dragHeader(event: MouseEvent): void {
     const press = this.headerPress!;
+    if (this.grid.config.movable === false) return;
     if (!press.moved && Math.abs(event.clientX - press.x) < 5) return;
     press.moved = true;
     this.grid.el.classList.add("masu-moving");

@@ -327,6 +327,22 @@ defmodule Masu.Components do
     doc:
       "`false` selects no ranges of cells: a drag, Shift with a click or a move, and Ctrl+A (⌘A) select the one cell; for a grid whose rows open, where a range is no use"
 
+  attr :select, :atom,
+    default: :cell,
+    values: [:cell, :row, :none],
+    doc:
+      "what a click and the arrows select: `:cell`, as a spreadsheet does; `:row`, as a list does: the row is selected whole, ↑ and ↓ go from row to row, and its cells do not edit; `:none`, as a table of links does: as `:row`, but a click leaves no row selected, and the row the keys are at shows only while they are used. For a grid whose rows open (`on_row_activate`); see the Actions guide"
+
+  attr :resizable, :boolean,
+    default: true,
+    doc:
+      "`false`: the person does not resize columns (the edges of the headers, a double click that fits)"
+
+  attr :movable, :boolean,
+    default: true,
+    doc:
+      "`false`: the person does not move columns (a drag of a header, Alt+Shift+← and →, the columns menu's moves)"
+
   attr :filter_bar, :boolean,
     default: true,
     doc:
@@ -530,6 +546,9 @@ defmodule Masu.Components do
       given_loading={@loading}
       multi_sort={@multi_sort}
       range_select={@range_select}
+      select={@select}
+      resizable={@resizable}
+      movable={@movable}
       filter_bar={@filter_bar}
       header_filters={@header_filters}
       cell_menu={cell_menu!(@id, @cell_menu)}

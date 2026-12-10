@@ -412,6 +412,57 @@
   box-shadow: inset 0 0 0 2px var(--masu-active, var(--masu-accent));
 }
 
+/* A grid that selects rows (select={:row}): the row is active, whole,
+   and outlined when the keyboard is at it; a cell under the pointer is
+   its row's. */
+.masu-select-rows .masu-body > .masu-row > .masu-cell:hover {
+  background-color: transparent;
+}
+
+.masu-select-rows .masu-body > .masu-row > .masu-cell.masu-selected:hover {
+  background-color: var(--masu-selection);
+}
+
+/* select={:none}: the row the keys are at, tinted while they are used. */
+.masu-select-rows .masu-grid:focus > .masu-content .masu-keys > .masu-row-active > .masu-cell:not(.masu-selected) {
+  background-color: color-mix(in oklab, var(--masu-selection) 60%, transparent);
+}
+
+.masu-grid:focus > .masu-content .masu-keys > .masu-row-active > .masu-cell {
+  box-shadow:
+    inset 0 2px 0 var(--masu-active, var(--masu-accent)),
+    inset 0 -2px 0 var(--masu-active, var(--masu-accent));
+}
+
+.masu-grid:focus > .masu-content .masu-keys > .masu-row-active > .masu-cell:first-child {
+  box-shadow:
+    inset 0 2px 0 var(--masu-active, var(--masu-accent)),
+    inset 0 -2px 0 var(--masu-active, var(--masu-accent)),
+    inset 2px 0 0 var(--masu-active, var(--masu-accent));
+}
+
+.masu-grid:focus > .masu-content .masu-keys > .masu-row-active > .masu-cell:last-child {
+  box-shadow:
+    inset 0 2px 0 var(--masu-active, var(--masu-accent)),
+    inset 0 -2px 0 var(--masu-active, var(--masu-accent)),
+    inset -2px 0 0 var(--masu-active, var(--masu-accent));
+}
+
+/* Right to left, the first cell is at the right. */
+.masu-grid:focus > .masu-content .masu-keys > .masu-row-active > .masu-cell:first-child:dir(rtl) {
+  box-shadow:
+    inset 0 2px 0 var(--masu-active, var(--masu-accent)),
+    inset 0 -2px 0 var(--masu-active, var(--masu-accent)),
+    inset -2px 0 0 var(--masu-active, var(--masu-accent));
+}
+
+.masu-grid:focus > .masu-content .masu-keys > .masu-row-active > .masu-cell:last-child:dir(rtl) {
+  box-shadow:
+    inset 0 2px 0 var(--masu-active, var(--masu-accent)),
+    inset 0 -2px 0 var(--masu-active, var(--masu-accent)),
+    inset 2px 0 0 var(--masu-active, var(--masu-accent));
+}
+
 .masu-col-selected {
   background: color-mix(in oklab, var(--masu-selection) 60%, var(--masu-header-background, var(--masu-surface)));
 }

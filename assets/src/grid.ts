@@ -603,6 +603,9 @@ export class Grid {
     if (rowEl.masuRow === row && rowEl.masuIndex === index && rowEl.dataset.index === String(index)) return;
     rowEl.masuRow = row;
     rowEl.dataset.index = String(index);
+    // A grid that selects rows: the row is what the screen reader is at.
+    if (this.selectsRows()) rowEl.id = `${this.id}-r${index}`;
+    else rowEl.removeAttribute("id");
     rowEl.classList.toggle("masu-loading", row === null);
     rowEl.setAttribute("aria-busy", row === null ? "true" : "false");
 
@@ -899,28 +902,38 @@ export class Grid {
   private markRow(rowEl: RowElement, index: number, selection: Rect | null): void {
     const cells = rowEl.children;
     const inRows = selection !== null && index >= selection.top && index <= selection.bottom;
+    const rows = this.selectsRows();
     rowEl.classList.toggle("masu-row-selected", inRows);
+    // A grid that selects rows: the row is active, and none of its cells.
+    rowEl.classList.toggle("masu-row-active", rows && this.active.row === index);
+    if (rows) rowEl.setAttribute("aria-selected", this.config.select === "row" && this.active.row === index ? "true" : "false");
     for (let col = 0; col < cells.length; col++) {
       const cell = cells[col] as HTMLElement;
       const selected = selection !== null && contains(selection, index, col);
       cell.classList.toggle("masu-selected", selected);
       cell.setAttribute("aria-selected", selected ? "true" : "false");
-      cell.classList.toggle("masu-active", this.active.row === index && this.active.col === col);
+      cell.classList.toggle("masu-active", !rows && this.active.row === index && this.active.col === col);
     }
   }
 
   private markHeader(selection: Rect | null): void {
     const cells = this.headerRow.children;
+    const rows = this.selectsRows();
     for (let col = 0; col < cells.length; col++) {
       const cell = cells[col] as HTMLElement;
       cell.classList.toggle("masu-active", this.active.row === -1 && this.active.col === col);
-      cell.classList.toggle("masu-col-selected", selection !== null && col >= selection.left && col <= selection.right);
+      // A row selected whole selects no columns.
+      cell.classList.toggle("masu-col-selected", !rows && selection !== null && col >= selection.left && col <= selection.right);
     }
   }
 
   private updateActiveDescendant(): void {
     const id =
-      this.active.row === -1 ? `${this.id}-h${this.active.col}` : `${this.id}-r${this.active.row}-c${this.active.col}`;
+      this.active.row === -1
+        ? `${this.id}-h${this.active.col}`
+        : this.selectsRows()
+          ? `${this.id}-r${this.active.row}`
+          : `${this.id}-r${this.active.row}-c${this.active.col}`;
     // Set only when it changes: the patch watcher hears every set.
     if (document.getElementById(id) && this.total + 1 > 0) setAttribute(this.gridEl, "aria-activedescendant", id);
     else if (this.gridEl.hasAttribute("aria-activedescendant")) this.gridEl.removeAttribute("aria-activedescendant");
@@ -960,6 +973,8 @@ export class Grid {
           : null,
       });
       this.pin(cell, col);
+      // A grid whose columns the person does not resize has no edges to drag.
+      if (this.config.resizable === false) cell.querySelector(".masu-resizer")?.remove();
       return cell;
     });
     if (this.hasRowActions()) {
@@ -1478,7 +1493,17 @@ export class Grid {
 
   /** The range that shows as selected: only one that the person made. */
   highlight(): Rect | null {
+    // A grid that selects rows: the active row, whole; one that selects none, nothing.
+    if (this.selectsRows()) {
+      const whole = this.config.select === "row" && this.active.row >= 0;
+      return whole ? { top: this.active.row, bottom: this.active.row, left: 0, right: this.columns.length - 1 } : null;
+    }
     return this.anchor && this.active.row >= 0 ? rect(this.anchor, this.active) : null;
+  }
+
+  /** A click and the arrows are at a row, not a cell (`select={:row}` or `select={:none}`), as in a list. */
+  selectsRows(): boolean {
+    return this.config.select === "row" || this.config.select === "none";
   }
 
   pageRows(): number {

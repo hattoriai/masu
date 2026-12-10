@@ -219,6 +219,7 @@ export class NewRows {
   /** The row that adds one: "+ New row", across the grid. */
   fillAddRow(rowEl: RowElement, index: number): void {
     rowEl.masuRow = undefined;
+    rowEl.removeAttribute("id");
     rowEl.dataset.index = String(index);
     rowEl.classList.remove("masu-loading", "masu-group-row", "masu-draft", "masu-changed");
     rowEl.classList.add("masu-add-row");
