@@ -709,8 +709,11 @@ defmodule Masu.Grid do
         do: %{layout | order: Enum.map(all, & &1.key)},
         else: layout
 
-    layout = Layout.fit(layout, all)
-    default = %{socket.assigns.default_view | layout: Layout.new(all)}
+    # So too a column's `hidden` and `pinned` the person did not change:
+    # they follow the app's, which may change after the grid opens.
+    declared = Layout.new(all)
+    layout = layout |> Layout.follow(default.layout, declared) |> Layout.fit(all)
+    default = %{socket.assigns.default_view | layout: declared}
 
     assign(socket,
       all_columns: all,
@@ -1614,6 +1617,8 @@ defmodule Masu.Grid do
         &if(moved?, do: assign(&1, revision: revision + 1, initial: nil, changed: []), else: &1)
       )
       |> view_changed()
+
+    if is_function(socket.assigns[:on_layout], 1), do: socket.assigns.on_layout.(layout)
 
     from = if is_integer(params["from"]), do: max(params["from"], 0), else: 0
 

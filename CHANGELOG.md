@@ -9,6 +9,11 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `on_layout`: a function the grid calls with its `%Masu.Layout{}` (the
+  columns' order, hidden, pinned and widths) when the person moves,
+  hides, pins or resizes a column, for an app that keeps the layout
+  itself, such as a view everyone shares. See [A layout the app
+  keeps](guides/views.md#a-layout-the-app-keeps).
 - `format` on a number column shows its values as money or as a
   percentage, with the browser's `Intl.NumberFormat` in the grid's
   locale: `format={[style: :currency, currency: "JPY"]}` shows `1200000`
@@ -18,6 +23,14 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Sorting, filtering, editing, copies, snapshots and exports keep the
   values as they are. Before, such a column showed plain numbers
   ([#91](https://github.com/hattoriai/masu/issues/91)).
+
+### Changed
+
+- A column's `hidden` and `pinned`, changed by the app after the grid
+  opens, show: a column the person did not hide, show or pin follows
+  them, as its order and width did already. Before, they were the
+  grid's from when it opened, and an app that changed them had to give
+  the grid a new id.
 
 ### Fixed
 

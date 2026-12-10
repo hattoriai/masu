@@ -48,6 +48,7 @@ defmodule MasuTest.Router do
     live("/actions", MasuTest.ActionsLive)
     live("/activate", MasuTest.ActivateLive)
     live("/grow", MasuTest.GrowLive)
+    live("/layout", MasuTest.LayoutLive)
     live("/chores", MasuTest.ChoresLive)
     live("/writes", MasuTest.WritesLive)
     live("/editors", MasuTest.EditorsLive)

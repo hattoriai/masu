@@ -226,6 +226,11 @@ defmodule Masu.Components do
     default: nil,
     doc: "a function called with `%{count: n, all: boolean}` when the selection changes"
 
+  attr :on_layout, :any,
+    default: nil,
+    doc:
+      "a function called with the grid's `%Masu.Layout{}` (its columns' order, hidden, pinned and widths) when the person moves, hides, pins or resizes columns: for an app that keeps the layout itself, such as a saved view everyone shares; see the Layout and views guide"
+
   attr :on_row_activate, :any,
     default: nil,
     doc:
@@ -534,6 +539,7 @@ defmodule Masu.Components do
       row_action={@row_action}
       selectable={@selectable}
       on_select={@on_select}
+      on_layout={@on_layout}
       on_row_activate={@on_row_activate}
       expanded={expanded!(@id, @tree, @expanded)}
       detail={@detail}

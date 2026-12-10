@@ -85,6 +85,44 @@ defmodule Masu.Layout do
   end
 
   @doc """
+  The layout with the columns' declared `hidden` and `pinned` of `now`
+  where it has those of `before`: a column the person did not hide, show
+  or pin follows the app's, as its declaration changes. One the person
+  changed stays as they left it, until the app's is the same: from then
+  on it follows the app's again (an app that saves the person's layout,
+  with `on_layout`, makes them the same).
+  """
+  @spec follow(t(), t(), t()) :: t()
+  def follow(%__MODULE__{} = layout, %__MODULE__{} = before, %__MODULE__{} = now) do
+    hidden = MapSet.new(layout.hidden)
+    was = MapSet.new(before.hidden)
+    is = MapSet.new(now.hidden)
+
+    hidden =
+      for key <- Enum.uniq(layout.order ++ now.order),
+          if(MapSet.member?(hidden, key) == MapSet.member?(was, key),
+            do: MapSet.member?(is, key),
+            else: MapSet.member?(hidden, key)
+          ),
+          do: key
+
+    keys = Enum.uniq(Map.keys(layout.pinned) ++ Map.keys(before.pinned) ++ Map.keys(now.pinned))
+
+    pinned =
+      for key <- keys,
+          pin =
+            if(layout.pinned[key] == before.pinned[key],
+              do: now.pinned[key],
+              else: layout.pinned[key]
+            ),
+          pin != nil,
+          into: %{},
+          do: {key, pin}
+
+    %{layout | hidden: hidden, pinned: pinned}
+  end
+
+  @doc """
   The columns that show, in their places: the pinned to the start, the
   others, the pinned to the end; each with its width and pin.
   """

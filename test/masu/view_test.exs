@@ -71,6 +71,23 @@ defmodule Masu.ViewTest do
       assert [%{grow: 0, width: 240}, %{grow: 0}] = Layout.all(resized, columns)
     end
 
+    test "a layout follows the declared hidden and pinned where the person did not change them" do
+      before = Layout.new(columns())
+      # The person showed the admin column, and pinned the city.
+      layout = %{before | hidden: [], pinned: Map.put(before.pinned, "city", :start)}
+
+      # The app now hides the age and the admin column, pins the name to
+      # the end, and unpins the total.
+      now = %{before | hidden: ["age", "admin"], pinned: %{"id" => :start, "name" => :end}}
+      followed = Layout.follow(layout, before, now)
+
+      assert followed.hidden == ["age"]
+      assert followed.pinned == %{"id" => :start, "city" => :start, "name" => :end}
+
+      assert Layout.follow(before, before, now) |> Map.take([:hidden, :pinned]) ==
+               Map.take(now, [:hidden, :pinned])
+    end
+
     test "a layout fits columns that changed: removed keys go, new columns take their declared place" do
       old = %Layout{
         order: ~w(city gone name id),
