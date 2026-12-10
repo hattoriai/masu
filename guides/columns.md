@@ -92,11 +92,11 @@ the date and time in the person's language. The column keeps its type,
 for its alignment, its filters and its editor. A tool that shows data
 as it is, as a SQL client does, wants it.
 
-## Money and percentages
+## Money, percentages and units
 
 `format` shows a number column (`:integer`, `:number` or `:decimal`) as
-money or as a percentage, with the browser's `Intl.NumberFormat` in the
-grid's locale:
+money, as a percentage or in a unit, with the browser's
+`Intl.NumberFormat` in the grid's locale:
 
 ```heex
 <:col field={:price} type={:decimal} format={[style: :currency, currency: "JPY"]} />
@@ -110,9 +110,24 @@ and takes a `currency_display`: `:symbol` (the default, `¥`),
 `:narrow_symbol` (`$` and not `US$`), `:code` (`JPY`) or `:name`
 (`Japanese yen`).
 
+A column whose values are the percentage itself (`50` for 50%, as people
+type it) or a measure takes the `:unit` style, with one of
+`Intl.NumberFormat`'s units:
+
+```heex
+<:col field={:progress} type={:integer} format={[style: :unit, unit: "percent"]} />
+<:col field={:weight} type={:number} format={[style: :unit, unit: "kilogram"]} />
+<:col field={:speed} type={:number} format={[style: :unit, unit: :kilometer_per_hour]} />
+```
+
+A progress of `50` shows `50%`, a weight of `12.5` shows `12.5 kg`, and a
+speed of `90` shows `90 km/h`. `unit_display` is `:short` (the default),
+`:narrow` (`12.5kg`) or `:long` (`12.5 kilograms`). A unit the browser
+does not know shows the number plain.
+
 `decimals` still gives the digits after the point. Without it, money has
 the digits of its currency (none for the yen, two for the euro), and a
-percentage those of its value.
+percentage and a unit those of their value.
 
 Only what a cell shows changes. The column sorts, filters, edits and
 copies its values as they are, and a snapshot or an export has them as

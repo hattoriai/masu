@@ -23,9 +23,12 @@ export function formatter(
 ): Formatter {
   // A raw column shows its values as the server sends them.
   if (raw) return plain;
-  // Money or a percentage (`format` on a column of numbers).
+  // Money, a percentage or a unit (`format` on a column of numbers).
   if (style && (type === "integer" || type === "number" || type === "decimal")) {
-    return styledFormatter(locale, decimals, style);
+    const styled = styledFormatter(locale, decimals, style);
+    // A unit the browser does not know: the number, plain.
+    if (styled) return styled;
+    return formatter(type, locale, decimals, false, null);
   }
   // A column of `decimals` digits shows them all, whatever the value has.
   if ((type === "decimal" || type === "number") && typeof decimals === "number") {
@@ -109,14 +112,28 @@ function decimalFormatter(locale: string | undefined): Formatter {
   };
 }
 
-// Money has the digits of its currency (none for JPY, two for EUR), and a
-// percentage those of its value (0.125 is 12.5%), unless the column has
-// `decimals`. Only the text changes: the value stays as it is.
-function styledFormatter(locale: string | undefined, decimals: number | null | undefined, style: NumberStyle): Formatter {
+// Money has the digits of its currency (none for JPY, two for EUR), a
+// percentage those of its value (0.125 is 12.5%), and a unit those of its
+// value (50 percent is 50%), unless the column has `decimals`. Only the
+// text changes: the value stays as it is. Null for a unit the browser
+// does not know.
+function styledFormatter(
+  locale: string | undefined,
+  decimals: number | null | undefined,
+  style: NumberStyle,
+): Formatter | null {
   const base: Intl.NumberFormatOptions =
     style.style === "currency"
       ? { style: "currency", currency: style.currency ?? "", currencyDisplay: style.currencyDisplay ?? "symbol" }
-      : { style: "percent" };
+      : style.style === "unit"
+        ? { style: "unit", unit: style.unit ?? "", unitDisplay: style.unitDisplay ?? "short" }
+        : { style: "percent" };
+  try {
+    new Intl.NumberFormat(locale, base);
+  } catch {
+    return null;
+  }
+  const unit = style.style === "unit";
   const fixed = typeof decimals === "number" ? decimals : null;
   const byDigits = new Map<number | null, Intl.NumberFormat>();
   const numberFormat = (digits: number | null): Intl.NumberFormat => {
@@ -130,17 +147,22 @@ function styledFormatter(locale: string | undefined, decimals: number | null | u
   // A number's percentage keeps up to eight digits after the point: the
   // ten of a number column, less the two of the multiplication by 100.
   const percentOfNumber = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 8 });
+  // A number in a unit keeps up to ten, as a number column does.
+  const unitOfNumber = unit ? new Intl.NumberFormat(locale, { ...base, maximumFractionDigits: 10 }) : null;
   return (value) => {
     if (typeof value === "number" && Number.isFinite(value)) {
       if (style.style === "percent" && fixed === null) return percentOfNumber.format(value);
+      if (unitOfNumber && fixed === null) return unitOfNumber.format(value);
       return numberFormat(fixed).format(value);
     }
     if (typeof value !== "string" || !NUMERIC.test(value)) return plain(value);
-    // A decimal's percentage keeps its digits, less two: "0.125" is 12.5%.
+    // A decimal's percentage keeps its digits, less two: "0.125" is 12.5%;
+    // in a unit, all of them: "12.50" kg is 12.50 kg.
     let digits = fixed;
-    if (digits === null && style.style === "percent") {
+    if (digits === null && (style.style === "percent" || unit)) {
       const point = value.indexOf(".");
-      digits = point < 0 ? 0 : Math.min(Math.max(value.length - point - 3, 0), 20);
+      const shift = unit ? 1 : 3;
+      digits = point < 0 ? 0 : Math.min(Math.max(value.length - point - shift, 0), 20);
     }
     // A string keeps every digit where the engine formats decimals exactly.
     return numberFormat(digits).format(value as unknown as number);
