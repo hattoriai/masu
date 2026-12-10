@@ -7,6 +7,10 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-10
+
+A grid as a list, a layout the app keeps, and money and percentages.
+
 ### Added
 
 - `select={:row}` and `select={:none}`: a grid as a list, not a
@@ -37,6 +41,8 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Masu accepts Issho 0.7 (`>= 0.4.2 and < 0.8.0`). A grid's code does
+  not change.
 - A column's `hidden` and `pinned`, changed by the app after the grid
   opens, show: a column the person did not hide, show or pin follows
   them, as its order and width did already. Before, they were the

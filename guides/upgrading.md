@@ -1,5 +1,27 @@
 # Upgrading
 
+## To Masu 0.10
+
+Update `{:masu, "~> 0.10"}`. A grid's code stays as it was, and does
+what it did, with one difference: a grid whose app changes a column's
+`hidden` or `pinned` after the grid opens now shows the change (a
+column the person did not change follows it, as its order and width
+did). An app that gave its grid a new id to show such a change may
+drop it.
+
+What is new, for a grid that asks for it:
+
+- `select={:row}` or `select={:none}`: a grid as a list, whose rows a
+  click opens; see [A list, not a spreadsheet](actions.md#a-list-not-a-spreadsheet).
+- `resizable={false}` and `movable={false}`: columns as the app lays
+  them out.
+- `on_layout`: the person's column changes, for an app that keeps the
+  layout itself; see [A layout the app keeps](views.md#a-layout-the-app-keeps).
+- `format` on a number column: money and percentages; see
+  [Columns](columns.md#money-and-percentages).
+
+A shared grid may run on Issho 0.7 (`{:issho, "~> 0.7"}`).
+
 ## To Masu 0.9.1
 
 Nothing changes in a grid's code. A shared grid may now run on Issho 0.6
