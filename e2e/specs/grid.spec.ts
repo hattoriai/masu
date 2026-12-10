@@ -955,6 +955,23 @@ test.describe("new and deleted rows, and editors", () => {
     await openPage(page, "/tasks");
   });
 
+  test("a row's elements, reused, keep no other row's ids: after a sort, \"+ New row\" has none of a row's", async ({ page }) => {
+    await grid(page, "tasks").evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await expect(cell(page, 30, 0)).toHaveText("+ New row");
+    await page.locator('#tasks [role="columnheader"]', { hasText: "Title" }).click();
+    await page.locator('#tasks [role="columnheader"]', { hasText: "Title" }).click();
+    await settled(page, "tasks");
+    await grid(page, "tasks").evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await expect(cell(page, 30, 0)).toHaveText("+ New row");
+
+    const repeated = await page.locator("#tasks [id]").evaluateAll((els) => {
+      const ids = els.map((el) => el.id);
+      return ids.filter((id, i) => ids.indexOf(id) !== i);
+    });
+    expect(repeated).toEqual([]);
+    await expect(page.locator("#tasks .masu-add-row .masu-row-actions")).not.toHaveAttribute("id");
+  });
+
   test("a new row is a draft until the person leaves it; its errors stay on its cells", async ({ page }) => {
     await expect(grid(page, "tasks")).toHaveAttribute("aria-rowcount", "32");
     await grid(page, "tasks").evaluate((el) => (el.scrollTop = el.scrollHeight));

@@ -995,7 +995,8 @@ end
 defmodule MasuDev.TasksLive do
   @moduledoc """
   Tasks that a person adds and deletes: "+ New row" (or Ctrl+Enter),
-  Ctrl+Delete with a question, and Ctrl+Z to bring rows back. The status
+  Ctrl+Delete with a question, and Ctrl+Z to bring rows back. Each row
+  opens ("Open", at its end). The status
   is an enum with its values, the estimate shows one decimal.
   """
   use Phoenix.LiveView
@@ -1050,6 +1051,7 @@ defmodule MasuDev.TasksLive do
       <:col field={:estimate} type={:decimal} decimals={1} />
       <:col field={:due} type={:date} />
       <:col field={:urgent} type={:boolean} />
+      <:row_action label="Open" patch={&"/tasks?open=#{&1.id}"} />
     </.data_grid>
     """
   end

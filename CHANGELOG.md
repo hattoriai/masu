@@ -7,6 +7,12 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- A grid with row actions and new rows: the "+ New row" row kept the id
+  of the row actions of the row its element was before (`<id>-r0-actions`
+  after a sort), so two elements had one id, which LiveView warns of.
+
 ## [0.9.1] - 2026-11-03
 
 A shared grid runs on Issho 0.6.

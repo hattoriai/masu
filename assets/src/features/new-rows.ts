@@ -228,6 +228,9 @@ export class NewRows {
     Array.from(rowEl.children).forEach((child, col) => {
       const cell = child as HTMLElement;
       if (col >= this.grid.columns.length) {
+        // The cell of the row actions: none here, and no id, as the
+        // element may have been a row's, whose id that row has now.
+        cell.removeAttribute("id");
         (cell.firstElementChild as HTMLElement | null)?.toggleAttribute("hidden", true);
         return;
       }
