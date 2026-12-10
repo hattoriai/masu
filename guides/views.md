@@ -45,6 +45,28 @@ columns, and **Show all**.
 A hidden column still sorts, filters and searches: a filter on it shows
 as a chip, and stays.
 
+### A layout the app keeps
+
+An app may keep the layout itself: a view everyone shares, say, that a
+person's change is saved into. `on_layout` is called with the grid's
+`%Masu.Layout{}` (its `order`, `hidden`, `pinned` and `widths`) each
+time the person moves, hides, pins or resizes a column, and the app
+gives it back in the `:col` slots' `order`, `hidden`, `pinned` and
+`width` (here the LiveView keeps it as `@shared`: `@layout` is Phoenix's):
+
+```heex
+<.data_grid id="books" rows={@books} on_layout={&send(self(), {:layout, &1})}>
+  <:col :for={key <- @shared.order} field={key} hidden={key in @shared.hidden}
+    pinned={@shared.pinned[key]} width={@shared.widths[key]} />
+</.data_grid>
+```
+
+The grid takes the slots' changes after it opens, when the app's
+layout changes (someone else's change, saved): a column's order, width,
+`hidden` and `pinned` follow the app's, except what this person changed
+and the app has not taken: that stays as they left it. A column the
+person resized keeps their width.
+
 ## The URL
 
 With `url`, the view goes into the URL's params, under the grid's id, as

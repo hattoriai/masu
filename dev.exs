@@ -235,6 +235,7 @@ defmodule MasuDev.Layouts do
           {"Actions", "/actions"},
           {"Open a row", "/open"},
           {"Grow", "/grow"},
+          {"Shared layout", "/shared-layout"},
           {"Editors", "/editors"},
           {"History", "/history"},
           {"Some filters", "/limited"},
@@ -658,6 +659,64 @@ defmodule MasuDev.SmallLive do
     <.data_grid id="small" rows={@rows} label="A few customers" height="20rem">
       <:col field={:name} />
       <:col field={:email} />
+    </.data_grid>
+    """
+  end
+end
+
+defmodule MasuDev.SharedLayoutLive do
+  @moduledoc """
+  Two grids with one layout, which the LiveView keeps (`on_layout`), as an
+  app keeps a view that everyone shares: a column moved, hidden, pinned or
+  resized in one moves in the other. "Hide the city" is the app's own
+  change to the layout, after the grids open.
+  """
+  use Phoenix.LiveView
+
+  import Masu.Components
+
+  @keys ~w(name email city)
+
+  @impl true
+  def mount(_params, _session, socket) do
+    rows = Enum.take(MasuDev.Customers.all(), 8)
+    layout = %Masu.Layout{order: @keys, hidden: [], pinned: %{}, widths: %{}}
+    {:ok, assign(socket, rows: rows, shared: layout)}
+  end
+
+  @impl true
+  def handle_event("hide-city", _params, socket) do
+    shared = socket.assigns.shared
+    {:noreply, assign(socket, shared: %{shared | hidden: Enum.uniq(["city" | shared.hidden])})}
+  end
+
+  @impl true
+  def handle_info({:layout, layout}, socket), do: {:noreply, assign(socket, shared: layout)}
+
+  @impl true
+  def render(assigns) do
+    pid = self()
+    assigns = assign(assigns, on_layout: &send(pid, {:layout, &1}))
+
+    ~H"""
+    <h1>Shared layout</h1>
+    <button id="hide-city" type="button" phx-click="hide-city">Hide the city</button>
+    <.data_grid
+      :for={id <- ~w(first second)}
+      id={id}
+      rows={@rows}
+      label={"Customers, #{id}"}
+      height="14rem"
+      on_layout={@on_layout}
+    >
+      <:col
+        :for={key <- @shared.order}
+        key={key}
+        field={String.to_existing_atom(key)}
+        hidden={key in @shared.hidden}
+        pinned={@shared.pinned[key]}
+        width={@shared.widths[key]}
+      />
     </.data_grid>
     """
   end
@@ -2242,6 +2301,7 @@ defmodule MasuDev.Router do
     live("/actions", MasuDev.ActionsLive)
     live("/open", MasuDev.OpenLive)
     live("/grow", MasuDev.GrowLive)
+    live("/shared-layout", MasuDev.SharedLayoutLive)
     live("/editors", MasuDev.EditorsLive)
     live("/history", MasuDev.HistoryLive)
     live("/bench", MasuDev.BenchLive)

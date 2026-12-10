@@ -163,7 +163,9 @@ and in the row of each group: see [Groups and totals](groups.md).
 
 `pinned={:start}` or `pinned={:end}` keeps a column in view while the
 others scroll sideways; `hidden` starts it hidden. A person moves, hides,
-pins and resizes columns as they work: see [Layout and views](views.md).
+pins and resizes columns as they work: see [Layout and views](views.md),
+and for an app that keeps the layout itself (`on_layout`), [A layout the
+app keeps](views.md#a-layout-the-app-keeps).
 
 ## Sorting, filtering and searching
 
