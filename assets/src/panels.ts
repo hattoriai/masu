@@ -77,6 +77,8 @@ export interface ColumnsHost {
   root: HTMLElement;
   messages: Record<string, string>;
   catalog(): CatalogColumn[];
+  /** The person moves columns; false: the menu has no moves. */
+  movable: boolean;
   change(layout: { order?: string[]; hidden?: string[]; pinned?: Record<string, string> }): void;
   close(): void;
 }
@@ -195,7 +197,8 @@ export class ColumnsPanel extends Panel {
         return button;
       };
 
-      item.append(label, pin, move(-1), move(1));
+      item.append(label, pin);
+      if (this.host.movable) item.append(move(-1), move(1));
       return [item];
     });
     this.list.replaceChildren(...items);

@@ -143,6 +143,47 @@ A cell that edits is the editor's: a click there makes it active, and
 Enter edits it, as in any grid that edits. The cells that open their row
 show a pointer. A group's row, and a new row not saved yet, do not open.
 
+### A list, not a spreadsheet
+
+A grid selects a cell, as a spreadsheet does: a click makes it active,
+with its outline, and the arrows go from cell to cell. A list whose
+rows open has no use for cells. `select` says what a click and the
+arrows are at:
+
+| `select` | |
+| --- | --- |
+| `:cell` (the default) | a cell, and a drag or Shift a range of them |
+| `:row` | the row, whole: a click selects it, and it stays selected; ↑ and ↓ go from row to row, Home and End to the first and the last, ← and → scroll sideways |
+| `:none` | the row, as with `:row`, but a click leaves nothing selected: a table whose rows are links. The row the keyboard is at shows while the keys are used |
+
+With `:row` and `:none`, no cell edits and the grid adds no rows, even
+with a `changeset` (a click and Enter are the row's), and no range is
+selected. The keyboard's row has an outline while the keys are used,
+not after a click; a screen reader is told the row, not a cell. The
+header still sorts, by a click or with the keys.
+
+The rest of a spreadsheet is the grid's to keep or not:
+
+| | Off with |
+| --- | --- |
+| resizing a column (its header's edge) | `resizable={false}` |
+| moving a column (a drag of its header, Alt+Shift+← and →, the columns menu) | `movable={false}` |
+| the filter bar, a header's filter | `filter_bar={false}`, `header_filters={false}`, a column's `filterable={false}` |
+| sorting | a column's `sortable={false}`; one sort at a time with `multi_sort={false}` |
+| the search box, the columns menu, a cell's menu, exports | off unless given |
+
+An inbox: rows that open in a panel, sorted by their headers, with
+nothing else of a spreadsheet:
+
+```heex
+<.data_grid id="inbox" rows={@items} select={:none} resizable={false} movable={false}
+  filter_bar={false} header_filters={false}
+  on_row_activate={&{:patch, ~p"/inbox?item=#{&1.id}"}}>
+  <:col field={:title} />
+  <:col field={:author} />
+</.data_grid>
+```
+
 ## What an action does
 
 | Attribute | |

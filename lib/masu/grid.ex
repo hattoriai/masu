@@ -116,6 +116,9 @@ defmodule Masu.Grid do
        awaiting: false,
        multi_sort: true,
        range_select: true,
+       select: :cell,
+       resizable: true,
+       movable: true,
        filter_bar: true,
        header_filters: true
      )}
@@ -940,13 +943,20 @@ defmodule Masu.Grid do
   defp named_field?(%Column{value: nil, field: field}) when is_binary(field), do: true
   defp named_field?(%Column{}), do: false
 
+  # A grid that selects rows (`select={:row}`) edits no cells and makes
+  # no new rows: a click and Enter are the row's.
   defp edits?(assigns),
-    do: is_function(assigns[:on_update], 1) or is_function(assigns[:changeset], 2)
+    do:
+      cell_select?(assigns) and
+        (is_function(assigns[:on_update], 1) or is_function(assigns[:changeset], 2))
 
   defp creates?(assigns) do
-    is_function(Map.get(assigns, :on_create), 1) or
-      (is_function(Map.get(assigns, :changeset), 2) and Map.get(assigns, :struct) != nil)
+    cell_select?(assigns) and
+      (is_function(Map.get(assigns, :on_create), 1) or
+         (is_function(Map.get(assigns, :changeset), 2) and Map.get(assigns, :struct) != nil))
   end
+
+  defp cell_select?(assigns), do: Map.get(assigns, :select, :cell) == :cell
 
   defp enum_values(
          %Source{module: EctoSource, state: state},
@@ -1606,6 +1616,12 @@ defmodule Masu.Grid do
   # from `from`, in the new layout.
   def handle_event("masu:layout", params, socket) when is_map(params) do
     %{layout: layout, all_columns: all, columns: old, revision: revision} = socket.assigns
+    # What the grid does not let the person change, it does not take.
+    params =
+      params
+      |> then(&if(socket.assigns.resizable, do: &1, else: Map.delete(&1, "widths")))
+      |> then(&if(socket.assigns.movable, do: &1, else: Map.delete(&1, "order")))
+
     layout = Layout.change(layout, params, all)
     columns = Layout.columns(layout, all)
     moved? = Enum.map(columns, & &1.key) != Enum.map(old, & &1.key)
@@ -2574,6 +2590,7 @@ defmodule Masu.Grid do
         "masu",
         @density != :normal && "masu-density-#{@density}",
         @on_row_activate && "masu-activates",
+        @select != :cell && "masu-select-rows",
         @class
       ]}
       phx-hook="Masu"
@@ -2911,7 +2928,10 @@ defmodule Masu.Grid do
       "activates" => assigns.on_row_activate != nil,
       "running" => running?(assigns),
       "multiSort" => assigns.multi_sort,
-      "rangeSelect" => assigns.range_select,
+      "rangeSelect" => assigns.range_select and assigns.select == :cell,
+      "select" => Atom.to_string(assigns.select),
+      "resizable" => assigns.resizable,
+      "movable" => assigns.movable,
       "filterBar" => assigns.filter_bar,
       "headerFilters" => assigns.header_filters,
       "selection" => selection_config(assigns),

@@ -123,6 +123,7 @@ export class Toolbar {
           root: this.grid.uiEl,
           messages,
           catalog: () => this.grid.config.catalog,
+          movable: this.grid.config.movable !== false,
           change: (layout) => this.grid.layout.sendLayout(layout),
           close: () => this.closePanel(true),
         },

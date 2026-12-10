@@ -212,6 +212,15 @@ export interface Config {
   multiSort?: boolean;
   /** `false`: no ranges of cells, by a drag, Shift or Ctrl+A (`range_select={false}`); a cell is selected alone. */
   rangeSelect?: boolean;
+  /**
+   * `"cell"` (the default): a click and the arrows select a cell; `"row"`: a row whole, as a list
+   * does (`select={:row}`); `"none"`: as `"row"`, with no row selected, only the keys' (`select={:none}`).
+   */
+  select?: "cell" | "row" | "none";
+  /** `false`: the person does not resize columns (`resizable={false}`). */
+  resizable?: boolean;
+  /** `false`: the person does not move columns (`movable={false}`). */
+  movable?: boolean;
   /** The filter bar (`filter_bar`): Add filter above the grid, and a menu of sorts and filter on each header; false: the funnel on each header. */
   filterBar?: boolean;
   /** Whether a header's menu has the column's filter (`header_filters`); false: the filters are the filter bar's alone. */

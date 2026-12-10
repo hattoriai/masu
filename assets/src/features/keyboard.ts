@@ -11,6 +11,8 @@ export class Keyboard {
 
   onKeyDown(event: KeyboardEvent): void {
     const mod = event.ctrlKey || event.metaKey;
+    // The keyboard is at the grid: a row selected whole shows its outline.
+    this.grid.body.classList.add("masu-keys");
     if (this.grid.editing.editor) return;
     // A form editor opens: the keys before it takes the focus are not the grid's.
     if (this.grid.editing.formEditor) {
@@ -61,6 +63,7 @@ export class Keyboard {
 
     if (event.altKey && event.shiftKey && this.grid.active.row === -1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
       event.preventDefault();
+      if (this.grid.config.movable === false) return;
       const rtl = getComputedStyle(this.grid.gridEl).direction === "rtl";
       this.grid.layout.moveColumn(this.grid.active.col, (event.key === "ArrowRight") !== rtl ? 1 : -1);
       return;
@@ -78,7 +81,16 @@ export class Keyboard {
       return;
     }
 
-    const target = move(this.grid.active, event.key, mod, {
+    // A grid that selects rows: ← and → scroll sideways, Home and End go
+    // to the first and the last row; on the header, the keys are its.
+    const rows = this.grid.selectsRows() && this.grid.active.row >= 0;
+    if (rows && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      event.preventDefault();
+      const rtl = getComputedStyle(this.grid.gridEl).direction === "rtl";
+      this.grid.gridEl.scrollBy({ left: ((event.key === "ArrowRight") !== rtl ? 1 : -1) * 80 });
+      return;
+    }
+    const target = move(this.grid.active, event.key, mod || (rows && (event.key === "Home" || event.key === "End")), {
       rows: this.grid.end(),
       cols: this.grid.columns.length,
       page: this.grid.pageRows(),
@@ -99,7 +111,7 @@ export class Keyboard {
       return;
     }
 
-    if (event.shiftKey && target.row >= 0) {
+    if (event.shiftKey && target.row >= 0 && !this.grid.selectsRows()) {
       if (!this.grid.anchor) this.grid.anchor = this.grid.active.row >= 0 ? { ...this.grid.active } : { row: 0, col: this.grid.active.col };
     } else {
       this.grid.anchor = null;
@@ -122,7 +134,8 @@ export class Keyboard {
     if (!data || isDraft(data)) return false;
 
     // Space on the first column selects the row, or takes it out.
-    if (this.grid.config.selection && event.key === " " && col === 0 && !event.altKey && !isGroup(data)) {
+    const first = col === 0 || this.grid.selectsRows();
+    if (this.grid.config.selection && event.key === " " && first && !event.altKey && !isGroup(data)) {
       event.preventDefault();
       this.grid.rowSelection.onBox(row, event.shiftKey);
       return true;
@@ -141,7 +154,7 @@ export class Keyboard {
     }
 
     const node = this.grid.nodeOf(data);
-    if (!node || col !== 0 || event.altKey) return false;
+    if (!node || !first || event.altKey) return false;
     // * takes Shift on most keyboards; the arrows with Shift select.
     if (event.key === "*") {
       event.preventDefault();

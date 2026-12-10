@@ -1837,7 +1837,11 @@ defmodule MasuDev.OpenLive do
   shows the customer in a panel beside the grid, with the row's id in the
   URL. The seats edit: a click and Enter there are the editor's. The
   link of a cell is a link. `?range=off` selects no ranges
-  (`range_select={false}`).
+  (`range_select={false}`). `?list=on` is a list, not a sheet: a click
+  and the arrows select a row whole (`select={:row}`), no cell edits, and
+  the columns neither resize nor move (`resizable={false}`,
+  `movable={false}`). `?list=none` is that list with no row selected
+  (`select={:none}`): a click opens the row, and leaves nothing marked.
   """
   use Phoenix.LiveView
 
@@ -1850,7 +1854,14 @@ defmodule MasuDev.OpenLive do
        rows: Enum.take(MasuDev.Customers.all(), 200),
        open: nil,
        site: nil,
-       range_select: params["range"] != "off"
+       range_select: params["range"] != "off",
+       list: params["list"] in ["on", "none"],
+       select:
+         case params["list"] do
+           "on" -> :row
+           "none" -> :none
+           _ -> :cell
+         end
      )}
   end
 
@@ -1875,6 +1886,9 @@ defmodule MasuDev.OpenLive do
           height="24rem"
           on_row_activate={&{:patch, "/open?open=#{&1.id}"}}
           range_select={@range_select}
+          select={@select}
+          resizable={not @list}
+          movable={not @list}
         >
           <:col field={:name} editable={false} />
           <:col field={:city} editable={false} />

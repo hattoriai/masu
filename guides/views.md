@@ -37,6 +37,10 @@ header (a double click fits it to its content); a column that grows
 (`grow`, see [Columns](columns.md#a-column-that-takes-the-room)) is then
 the width they gave it.
 
+`resizable={false}` and `movable={false}` keep the columns as the app
+lays them out: no edges to drag, no header that moves (a drag of it
+sorts, as a click does), no moves in the columns menu.
+
 `columns_menu` adds a **Columns** button to the toolbar: a menu of every
 column, to show and hide it, pin it to the start or the end, and move it
 up or down (past the hidden ones), with a search box for a grid of many

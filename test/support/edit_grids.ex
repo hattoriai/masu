@@ -181,3 +181,42 @@ defmodule MasuTest.IsshoGridLive do
     """
   end
 end
+
+defmodule MasuTest.ListLive do
+  @moduledoc """
+  A grid that would edit and add rows, as a list: `?select=row` or
+  `?select=none`, and `?fixed=on` for columns that neither resize nor move.
+  """
+  use Phoenix.LiveView
+
+  import Masu.Components
+
+  @impl true
+  def mount(params, _session, socket) do
+    {:ok,
+     assign(socket,
+       people: MasuTest.People.all(),
+       select: String.to_existing_atom(params["select"] || "cell"),
+       fixed: params["fixed"] == "on"
+     )}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <.data_grid
+      id="people"
+      rows={@people}
+      changeset={&MasuTest.EditPeopleLive.changeset/2}
+      struct={fn -> %{id: System.unique_integer([:positive]) + 1000, name: nil, age: nil} end}
+      sort={[:id]}
+      select={@select}
+      resizable={not @fixed}
+      movable={not @fixed}
+    >
+      <:col field={:name} />
+      <:col field={:age} type={:integer} />
+    </.data_grid>
+    """
+  end
+end

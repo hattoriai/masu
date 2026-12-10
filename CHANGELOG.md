@@ -9,6 +9,17 @@ and Masu follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `select={:row}` and `select={:none}`: a grid as a list, not a
+  spreadsheet. A click and the arrows are at a row, not a cell: ↑ and ↓
+  go from row to row, and with `on_row_activate` a click anywhere on a
+  row opens it, as Enter does. `:row` keeps the row selected; `:none`
+  leaves nothing selected, and shows the keyboard's row while the keys
+  are used. Such a grid edits no cells, adds no rows and selects no
+  ranges. `select={:cell}`, the default, is as before. See [A list, not
+  a spreadsheet](guides/actions.md#a-list-not-a-spreadsheet).
+- `resizable={false}` and `movable={false}`: the person does not resize
+  or move columns. Both are `true` by default, as before.
+
 - `on_layout`: a function the grid calls with its `%Masu.Layout{}` (the
   columns' order, hidden, pinned and widths) when the person moves,
   hides, pins or resizes a column, for an app that keeps the layout

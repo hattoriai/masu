@@ -10,6 +10,7 @@ export class Pointer {
 
   onMouseDown(event: MouseEvent): void {
     const target = event.target as HTMLElement;
+    this.grid.body.classList.remove("masu-keys");
     // A right click: the cell under it is the active one, unless it is in
     // the range selected, which its menu is for.
     if (event.button === 2) {
