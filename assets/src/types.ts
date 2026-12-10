@@ -39,6 +39,8 @@ export interface ColumnConfig {
   values?: CellValue[] | null;
   /** The digits after the point a number shows, whatever the value has. */
   decimals?: number | null;
+  /** A number column's values as money or a percentage (`format`); null: as numbers. */
+  format?: NumberStyle | null;
   /** Its values as the server sends them, not formatted for the locale. */
   raw?: boolean;
   /** The server renders the cell's HTML (with the value, `[html, value]`, when editable). */
@@ -53,6 +55,14 @@ export interface ColumnConfig {
   cellActions?: ActionItem[];
   /** An editor of the app's own (`editor` on a `:col`): a form the server renders, or one of the browser's, by name. */
   editor?: { kind: "form" } | { kind: "js"; name: string; options: Record<string, unknown> } | null;
+}
+
+/** How a number column shows its values (Masu.Column's `format`), with Intl.NumberFormat. */
+export interface NumberStyle {
+  style: "currency" | "percent";
+  /** The ISO 4217 code of money. */
+  currency?: string | null;
+  currencyDisplay?: "symbol" | "narrowSymbol" | "code" | "name" | null;
 }
 
 /** An item of a menu of the app's own (Masu.Action). */

@@ -50,3 +50,36 @@ test("a column of many values shows and copies each value, apart", () => {
   assert.equal(format(5), "5");
   assert.equal(copyText(["gift", "bulk"] as never), "gift, bulk");
 });
+
+test("money shows in its currency, with its digits unless the column has decimals", () => {
+  const yen = formatter("decimal", "en-US", null, false, { style: "currency", currency: "JPY" });
+  assert.equal(yen("1200000"), "¥1,200,000");
+  assert.equal(yen("1200000.00"), "¥1,200,000");
+  assert.equal(yen(1500), "¥1,500");
+  assert.equal(yen(null), "");
+  assert.equal(yen("n/a"), "n/a");
+  const euros = formatter("number", "de-DE", null, false, { style: "currency", currency: "EUR" });
+  assert.equal(euros(1234.5), "1.234,50 €");
+  const code = formatter("integer", "en-US", null, false, { style: "currency", currency: "USD", currencyDisplay: "code" });
+  assert.equal(code(12), "USD 12.00");
+  const whole = formatter("decimal", "en-US", 0, false, { style: "currency", currency: "USD" });
+  assert.equal(whole("12.40"), "$12");
+});
+
+test("a percentage keeps the digits of its value unless the column has decimals", () => {
+  const share = formatter("number", "en-US", null, false, { style: "percent" });
+  assert.equal(share(0.125), "12.5%");
+  assert.equal(share(1), "100%");
+  assert.equal(share(0.1 + 0.2), "30%");
+  const exact = formatter("decimal", "en-US", null, false, { style: "percent" });
+  assert.equal(exact("0.125"), "12.5%");
+  assert.equal(exact("0.50"), "50%");
+  assert.equal(exact("2"), "200%");
+  assert.equal(formatter("decimal", "fr-FR", 1, false, { style: "percent" })("0.1234"), "12,3 %");
+});
+
+test("a raw column, or one that is not of numbers, does not use a format", () => {
+  const style = { style: "currency", currency: "JPY" } as const;
+  assert.equal(formatter("decimal", "en-US", null, true, style)("1200000"), "1200000");
+  assert.equal(formatter("text", "en-US", null, false, style)("1200000"), "1200000");
+});

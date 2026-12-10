@@ -35,6 +35,7 @@ defmodule Masu.RowsTest do
       assert title["creatable"]
       assert status["values"] == ["todo", "doing", "done"]
       assert points["decimals"] == 1
+      assert points["format"] == nil
     end
 
     test "adds a row through its changeset of its struct", %{conn: conn} do

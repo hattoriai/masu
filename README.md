@@ -80,7 +80,7 @@ does not run Node.js for it: you add the hook and one style sheet.
 | Search | a search box over the text columns, in the list or in the database |
 | Keyboard | the arrows, Ctrl with them, Home, End, Page Up and Down, the header row, Enter on a header to sort, Shift to select, ⌘A, Escape |
 | Copy | ⌘C copies the range as tab-separated values, the values themselves (numbers and dates as a spreadsheet reads them), and asks the server for rows the browser lacks |
-| Locales | numbers, decimals, dates and times in the grid's locale, with the browser's `Intl` |
+| Locales | numbers, decimals, money, percentages, dates and times in the grid's locale, with the browser's `Intl` |
 | Theming | CSS custom properties, the Sumi theme, dark mode, reduced motion |
 | Accessibility | the WAI-ARIA grid with one tab stop and the active cell as `aria-activedescendant`, row and column counts and indexes, `aria-sort`, announcements |
 

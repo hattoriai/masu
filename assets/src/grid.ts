@@ -718,7 +718,7 @@ export class Grid {
       const column = this.filters.catalogColumn(key);
       const label = document.createElement("span");
       label.className = "masu-group-label";
-      const shown = column ? formatter(column.type, this.config.locale ?? undefined, null, column.raw)(value) : String(value);
+      const shown = column ? formatter(column.type, this.config.locale ?? undefined, column.decimals, column.raw, column.format)(value) : String(value);
       label.textContent = `${column?.label ?? key}: ${value === null ? this.message("empty_value", {}) : shown}`;
       const counter = document.createElement("span");
       counter.className = "masu-group-count";
@@ -999,7 +999,7 @@ export class Grid {
   private makeFormatters(): void {
     const locale = this.config.locale ?? undefined;
     this.formatters = this.columns.map((column) => {
-      const format = formatter(column.type, locale, column.decimals, column.raw);
+      const format = formatter(column.type, locale, column.decimals, column.raw, column.format);
       return column.many ? manyFormatter(format) : format;
     });
     // A count is an integer; an average of integers has decimals.
@@ -1007,7 +1007,7 @@ export class Grid {
       column.aggregate === "count" || column.aggregate === "count_distinct"
         ? formatter("integer", locale)
         : column.aggregate === "avg" && column.type === "integer"
-          ? formatter("number", locale)
+          ? formatter("number", locale, column.decimals, column.raw, column.format)
           : this.formatters[col],
     );
   }

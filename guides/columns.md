@@ -92,6 +92,32 @@ the date and time in the person's language. The column keeps its type,
 for its alignment, its filters and its editor. A tool that shows data
 as it is, as a SQL client does, wants it.
 
+## Money and percentages
+
+`format` shows a number column (`:integer`, `:number` or `:decimal`) as
+money or as a percentage, with the browser's `Intl.NumberFormat` in the
+grid's locale:
+
+```heex
+<:col field={:price} type={:decimal} format={[style: :currency, currency: "JPY"]} />
+<:col field={:share} type={:number} format={[style: :percent]} />
+```
+
+A price of `1200000` shows `¥1,200,000`, and a share of `0.125` shows
+`12.5%`. `style` is `:decimal` (a number, as without `format`),
+`:currency` or `:percent`. Money needs its `currency`, an ISO 4217 code,
+and takes a `currency_display`: `:symbol` (the default, `¥`),
+`:narrow_symbol` (`$` and not `US$`), `:code` (`JPY`) or `:name`
+(`Japanese yen`).
+
+`decimals` still gives the digits after the point. Without it, money has
+the digits of its currency (none for the yen, two for the euro), and a
+percentage those of its value.
+
+Only what a cell shows changes. The column sorts, filters, edits and
+copies its values as they are, and a snapshot or an export has them as
+they are too (`0.125`, not `12.5%`). Totals show in the column's format.
+
 ## Width and alignment
 
 `width` is the first width of the column, in pixels; the person may

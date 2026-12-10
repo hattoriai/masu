@@ -30,6 +30,55 @@ defmodule Masu.ColumnTest do
     end
   end
 
+  test "format shows a number column as money or a percentage, in the browser's words" do
+    price = Column.new(field: :price, type: :decimal, format: [style: :currency, currency: "jpy"])
+    assert price.format == %{style: :currency, currency: "JPY", currency_display: :symbol}
+
+    assert Column.format_config(price) ==
+             %{"style" => "currency", "currency" => "JPY", "currencyDisplay" => "symbol"}
+
+    narrow =
+      Column.new(
+        field: :price,
+        type: :integer,
+        format: %{style: :currency, currency: "USD", currency_display: :narrow_symbol}
+      )
+
+    assert Column.format_config(narrow)["currencyDisplay"] == "narrowSymbol"
+
+    share = Column.new(field: :share, type: :number, format: [style: :percent], decimals: 1)
+    assert share.decimals == 1
+
+    assert Column.format_config(share) ==
+             %{"style" => "percent", "currency" => nil, "currencyDisplay" => nil}
+
+    # A plain number, a column without format, or of another type: none.
+    assert Column.format_config(Column.new(field: :n, type: :number, format: [style: :decimal])) ==
+             nil
+
+    assert Column.format_config(Column.new(field: :n, type: :number)) == nil
+
+    auto = Column.new(field: :n, type: :auto, format: [style: :percent])
+    assert Column.format_config(Column.typed(auto, :text)) == nil
+    assert Column.format_config(Column.typed(auto, :number))["style"] == "percent"
+  end
+
+  test "a format that is not one raises" do
+    for format <- [
+          [style: :currency],
+          [style: :currency, currency: "yens"],
+          [style: :money],
+          [style: :percent, currency: "EUR"],
+          [style: :currency, currency: "EUR", currency_display: :long],
+          [style: :percent, digits: 2],
+          "percent"
+        ] do
+      assert_raise ArgumentError, ~r/a Masu column's format/, fn ->
+        Column.new(field: :n, type: :number, format: format)
+      end
+    end
+  end
+
   test "a column is at least its min_width wide" do
     assert Column.new(field: :title, min_width: 280).width == 280
     assert Column.new(field: :title, width: 100, min_width: 120).width == 120
